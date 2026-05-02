@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Board Game Shop - ชำระเงิน</title>
+    <link rel="stylesheet" href="index.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="logo">
+                <h1><i class="fas fa-dice-d20"></i> Board Game Shop</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">หน้าแรก</a></li>
+                    <li><a href="index.html#products">สินค้าทั้งหมด</a></li>
+                    <li><a href="checkout.html" class="active">ตะกร้าสินค้า</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Checkout Section -->
+    <section class="checkout">
+        <div class="container">
+            <h2 class="section-title">ชำระเงิน</h2>
+            
+            <div class="checkout-container">
+                <!-- Cart Items Summary -->
+                <div class="cart-summary">
+                    <h3>สินค้าในตะกร้า</h3>
+                    <div id="cartItems" class="cart-items">
+                        <!-- Cart items will be loaded here -->
+                    </div>
+                    <div class="cart-total">
+                        <span>รวมทั้งสิ้น:</span>
+                        <span class="total-price" id="totalPrice">฿0</span>
+                    </div>
+                </div>
+
+                <!-- Payment Form -->
+                <div class="payment-form">
+                    <h3>ข้อมูลผู้สั่งซื้อ</h3>
+                    <form id="orderForm" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label for="firstname">ชื่อ <span class="required">*</span></label>
+                            <input type="text" id="firstname" name="firstname" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="lastname">นามสกุล <span class="required">*</span></label>
+                            <input type="text" id="lastname" name="lastname" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="address">ที่อยู่ <span class="required">*</span></label>
+                            <textarea id="address" name="address" rows="3" required></textarea>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="phone">เบอร์โทรศัพท์ <span class="required">*</span></label>
+                                <input type="tel" id="phone" name="phone" pattern="[0-9]{10}" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="email">อีเมล <span class="required">*</span></label>
+                                <input type="email" id="email" name="email" required>
+                            </div>
+                        </div>
+
+                        <!-- Bank QR Code -->
+                        <div class="qr-section">
+                            <h4>ชำระเงินผ่าน QR Code</h4>
+                            <div class="qr-code">
+                                <img src="https://promptpay.io/0827108768/{{total}}.png" alt="QR Code พร้อมเพย์" id="qrCode">
+                                <p>สแกนเพื่อชำระเงิน</p>
+                                <p class="qr-amount" id="qrAmount">จำนวนเงิน: ฿0</p>
+                            </div>
+                        </div>
+
+                        <!-- Slip Upload -->
+                        <div class="form-group">
+                            <label for="slip">อัปโหลดสลิปการโอนเงิน <span class="required">*</span></label>
+                            <input type="file" id="slip" name="slip" accept="image/*" required>
+                            <small>ไฟล์ภาพ .jpg, .png เท่านั้น</small>
+                        </div>
+
+                        <button type="submit" class="btn-submit">ยืนยันการสั่งซื้อ</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3><i class="fas fa-dice-d20"></i> Board Game Shop</h3>
+                    <p>ร้านขายบอร์ดเกมที่ครบครันที่สุด พร้อมมอบประสบการณ์การเล่นที่สนุกสนานให้กับทุกคนในครอบครัว</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>ลิงก์ด่วน</h3>
+                    <ul>
+                        <li><a href="index.html">หน้าแรก</a></li>
+                        <li><a href="index.html#products">สินค้าทั้งหมด</a></li>
+                        <li><a href="checkout.html">ตะกร้าสินค้า</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>ติดต่อเรา</h3>
+                    <ul>
+                        <li><i class="fas fa-phone"></i> 02-123-4567</li>
+                        <li><i class="fas fa-envelope"></i> info@boardgameshop.com</li>
+                        <li><i class="fas fa-map-marker-alt"></i> 123 ถนนสุขสบาย กรุงเทพฯ</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Board Game Shop. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="checkout.js"></script>
+</body>
+</html>

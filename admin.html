@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจัดการคำสั่งซื้อ - Admin Panel</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+    // ตรวจสอบ session ก่อนเข้า admin
+    (function() {
+        const session = sessionStorage.getItem('adminSession');
+        if (!session) {
+            window.location.href = 'login.html';
+        }
+    })();
+</script>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <i class="fas fa-chess-queen"></i>
+                <span>BoardGame Shop</span>
+            </div>
+            <div class="admin-info">
+                <i class="fas fa-user-circle"></i>
+                <div>
+                    <span class="admin-name">ผู้ดูแลระบบ</span>
+                    <span class="admin-role">Administrator</span>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>จัดการคำสั่งซื้อ</span>
+                </a>
+                <a href="admin_products.html" class="nav-item">
+                    <i class="fas fa-box"></i>
+                    <span>จัดการสินค้า</span>
+                </a>
+               <!-- <a href="#" class="nav-item">
+                    <i class="fas fa-users"></i>
+                    <span></span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-chart-bar"></i>
+                    <span></span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-cog"></i>
+                    <span></span>
+                </a>
+            </nav>
+ ในส่วน sidebar-footer -->
+<div class="sidebar-footer">
+    <a href="#" class="logout-btn" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>ออกจากระบบ</span>
+    </a>
+</div>
+
+<script>
+    function logout() {
+        if (confirm('คุณต้องการออกจากระบบใช่หรือไม่?')) {
+            sessionStorage.removeItem('adminSession');
+            window.location.href = 'login.html';
+        }
+    }
+</script>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <h1><i class="fas fa-shopping-cart"></i> จัดการคำสั่งซื้อ</h1>
+                <div class="header-right">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="ค้นหาคำสั่งซื้อ..." id="searchInput">
+                    </div>
+                    <button class="refresh-btn" onclick="loadOrders()">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon pending">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>รอตรวจสอบ</h3>
+                        <p id="pendingCount">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon confirmed">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>ยืนยันแล้ว</h3>
+                        <p id="confirmedCount">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon total">
+                        <i class="fas fa-shopping-bag"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>ออเดอร์ทั้งหมด</h3>
+                        <p id="totalCount">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon revenue">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>ยอดขายรวม</h3>
+                        <p id="totalRevenue">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-section">
+                <div class="filter-group">
+                    <span class="filter-label"><i class="fas fa-filter"></i> กรองตามสถานะ:</span>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-filter="all">ทั้งหมด</button>
+                        <button class="filter-btn pending" data-filter="pending">รอตรวจสอบ</button>
+                        <button class="filter-btn confirmed" data-filter="paid">ยืนยันแล้ว</button>
+                    </div>
+                </div>
+                <div class="date-filter">
+                    <select id="dateFilter" class="date-select">
+                        <option value="all">ทั้งหมด</option>
+                        <option value="today">วันนี้</option>
+                        <option value="week">สัปดาห์นี้</option>
+                        <option value="month">เดือนนี้</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Orders Table -->
+            <div class="orders-table-container">
+                <table class="orders-table">
+                    <thead>
+                        <tr>
+                            <th>ออเดอร์ #</th>
+                            <th>วันที่สั่งซื้อ</th>
+                            <th>ลูกค้า</th>
+                            <th>ที่อยู่จัดส่ง</th>
+                            <th>ยอดชำระ</th>
+                            <th>สินค้า</th>
+                            <th>สลิป</th>
+                            <th>สถานะ</th>
+                            <th>จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersList">
+                        <!-- Data will be loaded here -->
+                        <tr>
+                            <td colspan="9" class="loading-state">
+                                <div class="loading-spinner"></div>
+                                <span>กำลังโหลดข้อมูล...</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <button class="page-btn" disabled><i class="fas fa-chevron-left"></i></button>
+                <span class="page-info">หน้า 1 จาก 1</span>
+                <button class="page-btn" disabled><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Viewing Slip -->
+    <div id="slipModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-receipt"></i> ดูสลิปการโอนเงิน</h2>
+                <button class="close-btn" onclick="closeSlipModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="slipImageContainer">
+                <!-- Slip image will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Order Details -->
+    <div id="orderDetailModal" class="modal">
+        <div class="modal-content order-detail-modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-file-invoice"></i> รายละเอียดคำสั่งซื้อ</h2>
+                <button class="close-btn" onclick="closeOrderDetailModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="orderDetailContent">
+                <!-- Order details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <div class="toast-content">
+            <i class="fas fa-check-circle toast-icon success"></i>
+            <span class="toast-message"></span>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>

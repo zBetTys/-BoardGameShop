@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Board Game Shop - ร้านขายบอร์ดเกมสนุกสนาน</title>
+    <link rel="stylesheet" href="index.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Category Filter Styles */
+        .category-section {
+            padding: 40px 0 20px;
+        }
+        
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .category-title {
+            font-size: 24px;
+            color: var(--gray-800);
+            position: relative;
+            padding-left: 15px;
+        }
+        
+        .category-title::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: linear-gradient(to bottom, #4f46e5, #818cf8);
+            border-radius: 2px;
+        }
+        
+        .category-tabs {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .category-tab {
+            padding: 10px 24px;
+            border: 2px solid #e5e7eb;
+            border-radius: 40px;
+            background: white;
+            color: #4b5563;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+        }
+        
+        .category-tab i {
+            font-size: 16px;
+            color: #9ca3af;
+            transition: all 0.3s;
+        }
+        
+        .category-tab:hover {
+            border-color: #4f46e5;
+            color: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.1);
+        }
+        
+        .category-tab:hover i {
+            color: #4f46e5;
+        }
+        
+        .category-tab.active {
+            background: #4f46e5;
+            border-color: #4f46e5;
+            color: white;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+        
+        .category-tab.active i {
+            color: white;
+        }
+        
+        .category-tab.all-tab {
+            background: #f3f4f6;
+            border-color: #f3f4f6;
+        }
+        
+        .category-tab.all-tab:hover {
+            background: #e5e7eb;
+            border-color: #e5e7eb;
+            color: #1f2937;
+        }
+        
+        .category-tab.all-tab.active {
+            background: #1f2937;
+            border-color: #1f2937;
+            color: white;
+        }
+        
+        .category-tab.all-tab.active i {
+            color: white;
+        }
+        
+        .product-count {
+            margin: 20px 0;
+            color: #6b7280;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .product-count i {
+            color: #4f46e5;
+        }
+        
+        /* Loading State */
+        .loading-categories {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .category-skeleton {
+            width: 100px;
+            height: 44px;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 40px;
+        }
+        
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        /* Product Card Enhancements */
+        .product-category-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #4f46e5;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            z-index: 1;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(79, 70, 229, 0.2);
+        }
+        
+        .product-stock-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            z-index: 1;
+            backdrop-filter: blur(4px);
+        }
+        
+        .stock-high {
+            background: rgba(16, 185, 129, 0.95);
+            color: white;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        
+        .stock-low {
+            background: rgba(245, 158, 11, 0.95);
+            color: white;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        
+        .stock-out {
+            background: rgba(239, 68, 68, 0.95);
+            color: white;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        .no-products {
+            grid-column: 1/-1;
+            text-align: center;
+            padding: 60px 20px;
+            background: #f9fafb;
+            border-radius: 16px;
+            color: #6b7280;
+        }
+        
+        .no-products i {
+            font-size: 64px;
+            color: #d1d5db;
+            margin-bottom: 20px;
+        }
+        
+        .no-products h3 {
+            font-size: 20px;
+            color: #374151;
+            margin-bottom: 10px;
+        }
+        
+        .no-products p {
+            font-size: 16px;
+            color: #6b7280;
+        }
+        
+        /* Animation */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .category-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .category-tabs {
+                width: 100%;
+                overflow-x: auto;
+                padding-bottom: 10px;
+                flex-wrap: nowrap;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            .category-tab {
+                flex-shrink: 0;
+                padding: 8px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+    <style>
+    /* แก้ไขให้เลื่อนดูได้ทันที - เพิ่มก่อนปิด </head> */
+    html, body {
+        height: auto !important;
+        min-height: 100vh !important;
+        overflow: auto !important;
+        overflow-y: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    body {
+        position: relative !important;
+        display: block !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    /* แก้ไข hero section */
+    .hero {
+        min-height: auto !important;
+        padding: 60px 0 !important;
+    }
+    
+    /* แก้ไข products section */
+    .products {
+        min-height: auto !important;
+        padding: 60px 0 !important;
+    }
+    
+    /* แก้ไข footer */
+    footer {
+        position: relative !important;
+        margin-top: auto !important;
+    }
+    
+    /* แก้ไข modal ให้เลื่อนดูได้ */
+    .modal {
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    .modal-content {
+        margin: 50px auto !important;
+        max-height: 90vh !important;
+        overflow-y: auto !important;
+    }
+    
+    /* แก้ไข container */
+    .container {
+        max-width: 1200px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 0 20px;
+        box-sizing: border-box;
+    }
+    
+    /* แก้ไข product grid */
+    .product-grid {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)) !important;
+        gap: 30px !important;
+        padding: 20px 0 !important;
+    }
+    
+    /* ลบการจำกัดความสูงที่อาจมี */
+    section {
+        min-height: auto !important;
+        height: auto !important;
+    }
+    
+    /* แก้ไขการแสดงผลบนมือถือ */
+    @media (max-width: 768px) {
+        .hero, .products, footer {
+            padding: 40px 0 !important;
+        }
+        
+        .product-grid {
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important;
+            gap: 20px !important;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .product-grid {
+            grid-template-columns: 1fr !important;
+        }
+        
+        .modal-content {
+            margin: 20px !important;
+            max-height: calc(100vh - 40px) !important;
+        }
+    }
+</style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="logo">
+                <h1><i class="fas fa-dice-d20"></i> Board Game Shop</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html" class="active">หน้าแรก</a></li>
+                    <li><a href="#products">สินค้าทั้งหมด</a></li>
+                    <li><a href="login.html" >เข้าสู่ระบบ</a></li>
+                    <li><a href="checkout.html" id="cart-link">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-count">0</span>
+                    </a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h2>สนุกไปกับบอร์ดเกมสุดมันส์!</h2>
+                <p>พบกับบอร์ดเกมคุณภาพจากทั่วโลก พร้อมโปรโมชั่นสุดพิเศษสำหรับนักเล่นเกมตัวยง</p>
+                <a href="#products" class="btn btn-primary">ดูสินค้าทั้งหมด</a>
+            </div>
+            <div class="hero-image">
+                <img src="https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1032&q=80" alt="Board Games">
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section with Categories -->
+    <section class="products" id="products">
+        <div class="container">
+            <div class="category-section">
+                <div class="category-header">
+                    <h2 class="category-title">เลือกตามหมวดหมู่</h2>
+                    
+                    <!-- Category Tabs -->
+                    <div class="category-tabs" id="categoryTabs">
+                        <div class="loading-categories" id="categoryLoading">
+                            <div class="category-skeleton"></div>
+                            <div class="category-skeleton" style="width: 120px;"></div>
+                            <div class="category-skeleton" style="width: 100px;"></div>
+                            <div class="category-skeleton" style="width: 110px;"></div>
+                            <div class="category-skeleton" style="width: 130px;"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product Count -->
+                <div class="product-count" id="productCount">
+                    <i class="fas fa-cube"></i>
+                    <span>กำลังโหลดสินค้า...</span>
+                </div>
+            </div>
+            
+            <!-- Products Grid -->
+            <div class="product-grid" id="productGrid">
+                <div class="loading-state" style="grid-column: 1/-1; text-align: center; padding: 50px;">
+                    <div class="loading-spinner"></div>
+                    <span>กำลังโหลดสินค้า...</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Detail Modal -->
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="modal-body" id="modalBody">
+                <!-- Product details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3><i class="fas fa-dice-d20"></i> Board Game Shop</h3>
+                    <p>ร้านขายบอร์ดเกมที่ครบครันที่สุด พร้อมมอบประสบการณ์การเล่นที่สนุกสนานให้กับทุกคนในครอบครัว</p>
+                    <div class="social-links">
+                        <a href="https://www.bing.com/ck/a?!&&p=6ce8a82135ba94e47a5e8530ea4ef2bfe9f86638b11f1082b0f62a1e9133d312JmltdHM9MTc3MjQ5NjAwMA&ptn=3&ver=2&hsh=4&fclid=37d67802-8ad6-655d-309b-6ee08bd764a5&psq=facebook&u=a1aHR0cHM6Ly93d3cuZmFjZWJvb2suY29tLw"><i class="fab fa-facebook"></i></a>
+                        <a href="https://www.bing.com/ck/a?!&&p=70b8602b5de6e820690035bd6f255155a52c14b03fc2b994295426b09bdf5153JmltdHM9MTc3MjQ5NjAwMA&ptn=3&ver=2&hsh=4&fclid=37d67802-8ad6-655d-309b-6ee08bd764a5&psq=instagram&u=a1aHR0cHM6Ly93d3cuaW5zdGFncmFtLmNvbS8_aGw9dGg"><i class="fab fa-instagram"></i></a>
+                        <a href="https://www.bing.com/ck/a?!&&p=a89438646e25589ebac1926fa1fc0f21ae69d160952460a914dd5461edaffe42JmltdHM9MTc3MjQ5NjAwMA&ptn=3&ver=2&hsh=4&fclid=37d67802-8ad6-655d-309b-6ee08bd764a5&psq=x&u=a1aHR0cHM6Ly90d2l0dGVyLmNvbS9YLg"><i class="fab fa-twitter"></i></a>
+                        <a href="https://www.bing.com/ck/a?!&&p=4bf4a72a57a4bfe3d4fe462a59d75f0ec2f1754130702121dc50a7aad9360630JmltdHM9MTc3MjQ5NjAwMA&ptn=3&ver=2&hsh=4&fclid=37d67802-8ad6-655d-309b-6ee08bd764a5&psq=youtube&u=a1aHR0cHM6Ly93d3cueW91dHViZS5jb20v"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>ลิงก์ด่วน</h3>
+                    <ul>
+                        <li><a href="index.html">หน้าแรก</a></li>
+                        <li><a href="#products">สินค้าทั้งหมด</a></li>
+                        <li><a href="login.html">เข้าสู่ระบบ</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>ติดต่อเรา</h3>
+                    <ul>
+                        <li><i class="fas fa-phone"></i> 0827108768 </li>
+                        <li><i class="fas fa-envelope"></i> Taradon5619@gmail.com</li>
+                        <li><i class="fas fa-map-marker-alt"></i> นาย ธราดร สุวรรณแสง </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="index.js"></script>
+</body>
+</html>

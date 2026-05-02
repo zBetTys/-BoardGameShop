@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จัดการสินค้า - Admin Panel</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Product Management Specific Styles */
+        .product-management {
+            padding: 20px;
+        }
+        
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .add-product-btn {
+            background: var(--success-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .add-product-btn:hover {
+            background: #0d9488;
+            transform: translateY(-2px);
+        }
+        
+        .category-filter {
+            padding: 8px 16px;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .product-grid-admin {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .product-card-admin {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+        }
+        
+        .product-card-admin:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .product-image-admin {
+            height: 180px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .product-image-admin img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .product-status {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--success-color);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .product-status.low-stock {
+            background: var(--warning-color);
+        }
+        
+        .product-status.out-stock {
+            background: var(--danger-color);
+        }
+        
+        .product-info-admin {
+            padding: 15px;
+        }
+        
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+        
+        .product-name-admin {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-right: 10px;
+        }
+        
+        .product-price-admin {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .product-category {
+            display: inline-block;
+            background: var(--gray-100);
+            color: var(--gray-600);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .product-details {
+            font-size: 12px;
+            color: var(--gray-500);
+            margin-bottom: 10px;
+            display: flex;
+            gap: 15px;
+        }
+        
+        .product-details span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .product-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+            border-top: 1px solid var(--gray-200);
+            padding-top: 15px;
+        }
+        
+        .edit-btn, .delete-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+        
+        .edit-btn {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .edit-btn:hover {
+            background: var(--primary-dark);
+        }
+        
+        .delete-btn {
+            background: var(--danger-color);
+            color: white;
+        }
+        
+        .delete-btn:hover {
+            background: #dc2626;
+        }
+        
+        /* Modal Form */
+        .product-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .form-group label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 10px;
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        .image-preview {
+            width: 100%;
+            height: 150px;
+            border: 2px dashed var(--gray-300);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .image-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .image-preview i {
+            font-size: 40px;
+            color: var(--gray-400);
+        }
+        
+        .image-preview:hover {
+            border-color: var(--primary-color);
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        
+        .save-btn {
+            background: var(--success-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .cancel-btn {
+            background: var(--gray-200);
+            color: var(--gray-700);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .image-upload-input {
+            display: none;
+        }
+        
+        .stock-badge {
+            font-size: 12px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: var(--gray-100);
+            color: var(--gray-600);
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar (same as admin.html) -->
+        <div class="sidebar">
+            <div class="logo">
+                <i class="fas fa-chess-queen"></i>
+                <span>BoardGame Shop</span>
+            </div>
+            <div class="admin-info">
+                <i class="fas fa-user-circle"></i>
+                <div>
+                    <span class="admin-name">ผู้ดูแลระบบ</span>
+                    <span class="admin-role">Administrator</span>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <a href="admin.html" class="nav-item">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>จัดการคำสั่งซื้อ</span>
+                </a>
+                <a href="admin_products.html" class="nav-item active">
+                    <i class="fas fa-box"></i>
+                    <span>จัดการสินค้า</span>
+                </a>
+                <!--<a href="#" class="nav-item">
+                    <i class="fas fa-users"></i>
+                    <span>จัดการสมาชิก</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>รายงาน</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-cog"></i>
+                    <span>ตั้งค่า</span>
+                </a>
+            </nav>
+ ในส่วน sidebar-footer -->
+<div class="sidebar-footer">
+    <a href="#" class="logout-btn" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>ออกจากระบบ</span>
+    </a>
+</div>
+
+<script>
+    function logout() {
+        if (confirm('คุณต้องการออกจากระบบใช่หรือไม่?')) {
+            sessionStorage.removeItem('adminSession');
+            window.location.href = 'login.html';
+        }
+    }
+</script>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="header">
+                <h1><i class="fas fa-box"></i> จัดการสินค้า</h1>
+                <div class="header-right">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="ค้นหาสินค้า..." id="searchInput">
+                    </div>
+                    <button class="refresh-btn" onclick="loadProducts()">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon total">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>สินค้าทั้งหมด</h3>
+                        <p id="totalProducts">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon pending">
+                        <i class="fas fa-tags"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>หมวดหมู่</h3>
+                        <p id="totalCategories">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon confirmed">
+                        <i class="fas fa-box-open"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>มีในสต็อก</h3>
+                        <p id="totalStock">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon revenue">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>มูลค่ารวม</h3>
+                        <p id="totalValue">฿0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="action-bar">
+                <button class="add-product-btn" onclick="openProductModal()">
+                    <i class="fas fa-plus"></i> เพิ่มสินค้าใหม่
+                </button>
+                <div>
+                    <select id="categoryFilter" class="category-filter" onchange="filterProducts()">
+                        <option value="">ทั้งหมด</option>
+                        <option value="เกมวางแผน">เกมวางแผน</option>
+                        <option value="เกมปาร์ตี้">เกมปาร์ตี้</option>
+                        <option value="เกมแฟนตาซี">เกมแฟนตาซี</option>
+                        <option value="เกมครอบครัว">เกมครอบครัว</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="product-grid-admin" id="productGrid">
+                <!-- Products will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle"><i class="fas fa-plus"></i> เพิ่มสินค้าใหม่</h2>
+                <button class="close-btn" onclick="closeProductModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="productForm" class="product-form" onsubmit="saveProduct(event)">
+                    <input type="hidden" id="productId">
+                    
+                    <div class="form-group">
+                        <label>รูปสินค้า</label>
+                        <div class="image-preview" onclick="document.getElementById('productImage').click()">
+                            <img id="imagePreview" src="" style="display: none;">
+                            <i id="imagePlaceholder" class="fas fa-camera"></i>
+                        </div>
+                        <input type="file" id="productImage" class="image-upload-input" accept="image/*" onchange="previewImage(this)">
+                        <input type="hidden" id="imageUrl">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>ชื่อสินค้า *</label>
+                            <input type="text" id="productName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>ราคา *</label>
+                            <input type="number" id="productPrice" required min="0">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>หมวดหมู่ *</label>
+                            <select id="productCategory" required>
+                                <option value="">เลือกหมวดหมู่</option>
+                                <option value="เกมวางแผน">เกมวางแผน</option>
+                                <option value="เกมปาร์ตี้">เกมปาร์ตี้</option>
+                                <option value="เกมแฟนตาซี">เกมแฟนตาซี</option>
+                                <option value="เกมครอบครัว">เกมครอบครัว</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>จำนวนในสต็อก</label>
+                            <input type="number" id="productStock" value="0" min="0">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>จำนวนผู้เล่น</label>
+                            <input type="text" id="productPlayers" placeholder="เช่น 2-4 คน">
+                        </div>
+                        <div class="form-group">
+                            <label>เวลาที่ใช้เล่น</label>
+                            <input type="text" id="productTime" placeholder="เช่น 30-60 นาที">
+                        </div>
+                        <div class="form-group">
+                            <label>อายุที่เหมาะสม</label>
+                            <input type="text" id="productAge" placeholder="เช่น 8+ ปี">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>รายละเอียดสินค้า</label>
+                        <textarea id="productDescription" rows="4"></textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="cancel-btn" onclick="closeProductModal()">
+                            <i class="fas fa-times"></i> ยกเลิก
+                        </button>
+                        <button type="submit" class="save-btn">
+                            <i class="fas fa-save"></i> บันทึกสินค้า
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2><i class="fas fa-exclamation-triangle" style="color: var(--danger-color);"></i> ยืนยันการลบ</h2>
+                <button class="close-btn" onclick="closeDeleteModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>คุณต้องการลบสินค้านี้ใช่หรือไม่? การดำเนินการนี้ไม่สามารถกู้คืนได้</p>
+                <div class="form-actions">
+                    <button class="cancel-btn" onclick="closeDeleteModal()">ยกเลิก</button>
+                    <button class="delete-btn" onclick="confirmDelete()">ลบสินค้า</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <div class="toast-content">
+            <i class="fas fa-check-circle toast-icon success"></i>
+            <span class="toast-message"></span>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let products = [];
+        let currentDeleteId = null;
+        
+        // Load products on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProducts();
+            setupEventListeners();
+        });
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            document.getElementById('searchInput').addEventListener('input', debounce(filterProducts, 300));
+        }
+        
+        // Load products from server
+        async function loadProducts() {
+            try {
+                const response = await fetch('products.php');
+                const data = await response.json();
+                
+                if (data.success) {
+                    products = data.products;
+                    renderProducts();
+                    updateStats();
+                } else {
+                    showToast('เกิดข้อผิดพลาดในการโหลดข้อมูล', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading products:', error);
+                showToast('ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้', 'error');
+            }
+        }
+        
+        // Render products
+        function renderProducts() {
+            const grid = document.getElementById('productGrid');
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            let filteredProducts = products;
+            
+            // Apply category filter
+            if (categoryFilter) {
+                filteredProducts = filteredProducts.filter(p => p.category === categoryFilter);
+            }
+            
+            // Apply search
+            if (searchTerm) {
+                filteredProducts = filteredProducts.filter(p => 
+                    p.name.toLowerCase().includes(searchTerm) || 
+                    p.description?.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            if (filteredProducts.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 50px;">
+                        <i class="fas fa-box-open" style="font-size: 48px; color: var(--gray-300);"></i>
+                        <p style="color: var(--gray-500); margin-top: 10px;">ไม่พบสินค้า</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            grid.innerHTML = filteredProducts.map(product => {
+                const stockStatus = product.stock > 10 ? '' : 
+                                  product.stock > 0 ? 'low-stock' : 'out-stock';
+                const stockText = product.stock > 10 ? 'มีสินค้า' :
+                                 product.stock > 0 ? 'สินค้าใกล้หมด' : 'หมด';
+                
+                return `
+                    <div class="product-card-admin">
+                        <div class="product-image-admin">
+                            <img src="${product.image || 'https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'}" 
+                                 alt="${product.name}">
+                            <span class="product-status ${stockStatus}">${stockText}</span>
+                        </div>
+                        <div class="product-info-admin">
+                            <div class="product-header">
+                                <span class="product-name-admin">${product.name}</span>
+                                <span class="product-price-admin">฿${parseInt(product.price).toLocaleString()}</span>
+                            </div>
+                            <span class="product-category">${product.category}</span>
+                            <div class="product-details">
+                                <span><i class="fas fa-user"></i> ${product.players || '-'}</span>
+                                <span><i class="fas fa-clock"></i> ${product.time || '-'}</span>
+                                <span><i class="fas fa-baby"></i> ${product.age || '-'}</span>
+                            </div>
+                            <div style="font-size: 13px; color: var(--gray-600); margin-bottom: 10px;">
+                                คงเหลือ: <strong>${product.stock}</strong> ชิ้น
+                            </div>
+                            <div class="product-actions">
+                                <button class="edit-btn" onclick="editProduct(${product.id})">
+                                    <i class="fas fa-edit"></i> แก้ไข
+                                </button>
+                                <button class="delete-btn" onclick="openDeleteModal(${product.id})">
+                                    <i class="fas fa-trash"></i> ลบ
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Update statistics
+        function updateStats() {
+            document.getElementById('totalProducts').textContent = products.length;
+            
+            const categories = new Set(products.map(p => p.category));
+            document.getElementById('totalCategories').textContent = categories.size;
+            
+            const totalStock = products.reduce((sum, p) => sum + (parseInt(p.stock) || 0), 0);
+            document.getElementById('totalStock').textContent = totalStock;
+            
+            const totalValue = products.reduce((sum, p) => sum + (parseInt(p.price) * (parseInt(p.stock) || 0)), 0);
+            document.getElementById('totalValue').textContent = `฿${totalValue.toLocaleString()}`;
+        }
+        
+        // Filter products
+        function filterProducts() {
+            renderProducts();
+        }
+        
+        // Open product modal for add/edit
+// แก้ไขฟังก์ชัน openProductModal
+function openProductModal(product = null) {
+    const modal = document.getElementById('productModal');
+    const title = document.getElementById('modalTitle');
+    const form = document.getElementById('productForm');
+    
+    if (product) {
+        // Edit mode
+        title.innerHTML = '<i class="fas fa-edit"></i> แก้ไขสินค้า';
+        document.getElementById('productId').value = product.id;
+        document.getElementById('productName').value = product.name;
+        document.getElementById('productPrice').value = product.price;
+        document.getElementById('productCategory').value = product.category;
+        document.getElementById('productStock').value = product.stock || 0;
+        document.getElementById('productPlayers').value = product.players || '';
+        document.getElementById('productTime').value = product.time || '';
+        document.getElementById('productAge').value = product.age || '';
+        document.getElementById('productDescription').value = product.description || '';
+        
+        if (product.image) {
+            document.getElementById('imagePreview').src = product.image;
+            document.getElementById('imagePreview').style.display = 'block';
+            document.getElementById('imagePlaceholder').style.display = 'none';
+            document.getElementById('imageUrl').value = product.image;
+        }
+        
+        console.log('เปิดแก้ไขสินค้า ID:', product.id);
+    } else {
+        // Add mode
+        title.innerHTML = '<i class="fas fa-plus"></i> เพิ่มสินค้าใหม่';
+        form.reset();
+        document.getElementById('productId').value = '';
+        document.getElementById('imagePreview').style.display = 'none';
+        document.getElementById('imagePlaceholder').style.display = 'block';
+        document.getElementById('imageUrl').value = '';
+        
+        console.log('เปิดเพิ่มสินค้าใหม่');
+    }
+    
+    modal.classList.add('active');
+}
+        
+        // Close product modal
+        function closeProductModal() {
+            document.getElementById('productModal').classList.remove('active');
+        }
+        
+        // Preview image before upload
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('imagePreview').src = e.target.result;
+                    document.getElementById('imagePreview').style.display = 'block';
+                    document.getElementById('imagePlaceholder').style.display = 'none';
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+        
+        // Save product
+// แก้ไขฟังก์ชัน saveProduct ใน admin_products.html
+
+// แก้ไขฟังก์ชัน saveProduct ใน admin_products.html
+
+async function saveProduct(event) {
+    event.preventDefault();
+    
+    // แสดงสถานะกำลังบันทึก
+    const saveBtn = document.querySelector('.save-btn');
+    const originalText = saveBtn.innerHTML;
+    saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> กำลังบันทึก...';
+    saveBtn.disabled = true;
+    
+    const productId = document.getElementById('productId').value;
+    const isEdit = productId ? true : false; // ตรวจสอบว่าเป็นแก้ไขหรือเพิ่มใหม่
+    
+    console.log('กำลังบันทึกสินค้า:', isEdit ? 'แก้ไข ID: ' + productId : 'เพิ่มใหม่');
+    
+    const formData = new FormData();
+    
+    // เพิ่มข้อมูลสินค้า
+    if (isEdit) {
+        formData.append('id', productId);
+    }
+    
+    formData.append('name', document.getElementById('productName').value);
+    formData.append('price', document.getElementById('productPrice').value);
+    formData.append('category', document.getElementById('productCategory').value);
+    formData.append('stock', document.getElementById('productStock').value);
+    formData.append('players', document.getElementById('productPlayers').value);
+    formData.append('time', document.getElementById('productTime').value);
+    formData.append('age', document.getElementById('productAge').value);
+    formData.append('description', document.getElementById('productDescription').value);
+    
+    // ตรวจสอบว่ามีการเลือกไฟล์รูปภาพใหม่หรือไม่
+    const imageFile = document.getElementById('productImage').files[0];
+    if (imageFile) {
+        console.log('อัปโหลดรูปใหม่:', imageFile.name);
+        formData.append('image', imageFile);
+    } else {
+        // ถ้าไม่มีรูปใหม่ ส่งค่ารูปเดิมไป
+        const currentImage = document.getElementById('imageUrl').value;
+        if (currentImage) {
+            formData.append('image_url', currentImage);
+        }
+    }
+    
+    try {
+        let url = 'products.php';
+        let options = {};
+        
+        if (isEdit) {
+            // แก้ไขสินค้า - ใช้ PUT method
+            // วิธีที่ 1: ใช้ PUT โดยตรง (อาจไม่รองรับการอัปโหลดไฟล์)
+            // options = {
+            //     method: 'PUT',
+            //     body: formData
+            // };
+            
+            // วิธีที่ 2: ใช้ POST และเพิ่ม _method=PUT (วิธีนี้ใช้ได้กับการอัปโหลดไฟล์)
+            formData.append('_method', 'PUT');
+            options = {
+                method: 'POST',
+                body: formData
+            };
+            
+            console.log('ส่งคำขอแก้ไขสินค้า ID:', productId);
+        } else {
+            // เพิ่มสินค้าใหม่
+            options = {
+                method: 'POST',
+                body: formData
+            };
+            
+            console.log('ส่งคำขอเพิ่มสินค้าใหม่');
+        }
+        
+        const response = await fetch(url, options);
+        const result = await response.json();
+        
+        console.log('ผลลัพธ์:', result);
+        
+        if (result.success) {
+            showToast(isEdit ? 'แก้ไขสินค้าสำเร็จ' : 'เพิ่มสินค้าสำเร็จ', 'success');
+            closeProductModal();
+            loadProducts(); // โหลดสินค้าใหม่
+        } else {
+            showToast(result.error || 'เกิดข้อผิดพลาด', 'error');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        showToast('ไม่สามารถบันทึกสินค้าได้', 'error');
+    } finally {
+        saveBtn.innerHTML = originalText;
+        saveBtn.disabled = false;
+    }
+}
+        
+        // Edit product
+        function editProduct(id) {
+            const product = products.find(p => p.id == id);
+            if (product) {
+                openProductModal(product);
+            }
+        }
+        
+        // Open delete confirmation modal
+        function openDeleteModal(id) {
+            currentDeleteId = id;
+            document.getElementById('deleteModal').classList.add('active');
+        }
+        
+        // Close delete modal
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').classList.remove('active');
+            currentDeleteId = null;
+        }
+        
+        // Confirm delete
+        async function confirmDelete() {
+            if (!currentDeleteId) return;
+            
+            try {
+                const response = await fetch(`products.php?id=${currentDeleteId}`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast('ลบสินค้าสำเร็จ', 'success');
+                    closeDeleteModal();
+                    loadProducts();
+                } else {
+                    showToast(result.error || 'เกิดข้อผิดพลาด', 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting product:', error);
+                showToast('ไม่สามารถลบสินค้าได้', 'error');
+            }
+        }
+        
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = toast.querySelector('.toast-icon');
+            const messageEl = toast.querySelector('.toast-message');
+            
+            icon.className = `fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} toast-icon ${type}`;
+            messageEl.textContent = message;
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Debounce function
+        function debounce(func, wait) {
+            let timeout;
+            return function(...args) {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(this, args), wait);
+            };
+        }
+        
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const productModal = document.getElementById('productModal');
+            const deleteModal = document.getElementById('deleteModal');
+            
+            if (event.target === productModal) {
+                closeProductModal();
+            }
+            if (event.target === deleteModal) {
+                closeDeleteModal();
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Board Game Shop</title>
+    <link rel="stylesheet" href="login.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* เพิ่มสไตล์สำหรับปุ่มกลับหน้าแรก */
+        .back-to-home {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 500;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .back-to-home:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .back-to-home i {
+            font-size: 18px;
+        }
+
+        /* เพิ่มสไตล์สำหรับปุ่มสลับไปหน้า user */
+        .user-mode-switch {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(79, 70, 229, 0.9);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 500;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .user-mode-switch:hover {
+            background: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+        }
+
+        .user-mode-switch i {
+            font-size: 18px;
+        }
+
+        /* เพิ่มสไตล์สำหรับข้อความแจ้งเตือน */
+        .admin-notice {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 0 30px 20px;
+            text-align: center;
+            font-size: 14px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .admin-notice i {
+            margin-right: 8px;
+            color: #fbbf24;
+        }
+
+        /* เพิ่มปุ่มลงทะเบียน (ถ้าต้องการ) */
+        .register-link {
+            text-align: center;
+            margin-top: 15px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .register-link a {
+            color: #4f46e5;
+            text-decoration: none;
+            font-weight: 500;
+            margin-left: 5px;
+            transition: all 0.3s;
+        }
+
+        .register-link a:hover {
+            color: #4338ca;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <!-- ปุ่มกลับหน้าแรก (ซ้ายบน) -->
+    <a href="index.html" class="back-to-home">
+        <i class="fas fa-arrow-left"></i>
+        <span>กลับสู่หน้าร้าน</span>
+    </a>
+
+
+
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="wave wave1"></div>
+        <div class="wave wave2"></div>
+        <div class="wave wave3"></div>
+    </div>
+
+    <!-- Login Container -->
+    <div class="login-container">
+        <div class="login-box">
+            <!-- Logo Section -->
+            <div class="login-header">
+                <div class="logo-wrapper">
+                    <i class="fas fa-chess-queen"></i>
+                </div>
+                <h1>Admin Panel</h1>
+                <p>เข้าสู่ระบบสำหรับผู้ดูแลระบบ</p>
+            </div>
+
+            <!-- ข้อความแจ้งเตือนสำหรับแอดมิน -->
+            <div class="admin-notice">
+                <i class="fas fa-shield-alt"></i>
+                <span>พื้นที่สำหรับผู้ดูแลระบบเท่านั้น</span>
+            </div>
+
+            <!-- Login Form -->
+            <form class="login-form" id="loginForm">
+                <div class="input-group">
+                    <div class="input-icon">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <input type="text" id="username" placeholder="ชื่อผู้ใช้" autocomplete="off">
+                    <div class="input-border"></div>
+                </div>
+
+                <div class="input-group">
+                    <div class="input-icon">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <input type="password" id="password" placeholder="รหัสผ่าน">
+                    <button type="button" class="password-toggle" onclick="togglePassword()">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <div class="input-border"></div>
+                </div>
+
+                <div class="remember-forgot">
+                    <label class="remember-checkbox">
+                        <input type="checkbox" id="remember">
+                        <span class="checkmark"></span>
+                        <span class="remember-text">จดจำฉัน</span>
+                    </label>
+                    
+                    <!-- เพิ่มลิงก์ลืมรหัสผ่าน (ถ้าต้องการ) -->
+                
+                </div>
+
+                <button type="submit" class="login-btn" id="loginBtn">
+                    <span>เข้าสู่ระบบ</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+
+                <!-- เพิ่มลิงก์สมัครสมาชิก (ถ้าต้องการ) -->
+
+            </form>
+
+            <!-- Demo Credentials (ซ่อนไว้ แต่สามารถแสดงได้ถ้าต้องการ) -->
+            <div class="demo-credentials" style="display: none;">
+                <p><i class="fas fa-info-circle"></i> บัญชีทดสอบ</p>
+                <div class="credential-item">
+                    <span class="role">Admin:</span>
+                    <span class="value">admin / admin123</span>
+                </div>
+                <div class="credential-item">
+                    <span class="role">Staff:</span>
+                    <span class="value">staff / staff123</span>
+                </div>
+            </div>
+
+            <!-- Footer -->
+
+        </div>
+
+        <!-- Decorative Elements -->
+        <div class="decorative-elements">
+            <div class="dice dice1">
+                <i class="fas fa-dice-d20"></i>
+            </div>
+            <div class="dice dice2">
+                <i class="fas fa-dice-d6"></i>
+            </div>
+            <div class="dice dice3">
+                <i class="fas fa-dice-d8"></i>
+            </div>
+            <div class="dice dice4">
+                <i class="fas fa-dice-d10"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-notification" id="toast">
+        <div class="toast-content">
+            <i class="fas fa-check-circle toast-icon"></i>
+            <span class="toast-message"></span>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <p>กำลังตรวจสอบข้อมูล...</p>
+    </div>
+
+    <script src="login.js"></script>
+    <script>
+        // ฟังก์ชันสำหรับลิงก์ต่างๆ
+        function showForgotPassword() {
+            showToast('กรุณาติดต่อผู้ดูแลระบบที่ Line: @boardgame_shop', 'info');
+        }
+
+        function showRegister() {
+            showToast('กรุณาติดต่อผู้ดูแลระบบที่เบอร์ 02-123-4567', 'info');
+        }
+
+        // เพิ่มฟังก์ชันสำหรับ toast แบบ info
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastIcon = toast.querySelector('.toast-icon');
+            const toastMessage = toast.querySelector('.toast-message');
+            
+            toastMessage.textContent = message;
+            
+            if (type === 'success') {
+                toastIcon.className = 'fas fa-check-circle toast-icon';
+                toast.classList.remove('error');
+            } else if (type === 'error') {
+                toastIcon.className = 'fas fa-exclamation-circle toast-icon';
+                toast.classList.add('error');
+            } else {
+                toastIcon.className = 'fas fa-info-circle toast-icon';
+                toast.style.borderLeftColor = '#3b82f6';
+                toast.classList.remove('error');
+            }
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
